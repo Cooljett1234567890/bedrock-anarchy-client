@@ -1,7 +1,7 @@
 # STATE
 
 Version/target: Bedrock 26.70 Windows x64 (package 1.26.7003.0 / 1.26.7001.0)
-Builds in CI? (yes/no, last error): yes — baseline fork run 49659608196 on `main` passed (Configure, Build `RelWithDebInfo`, ctest, Upload DLL); module build run pending on this push.
+Builds in CI? (yes/no, last error): no (module build) — baseline fork run 49659608196 passed; first module run 49663826602 failed in `Gui.cpp`: `dc` undeclared in `categoryCard` (missing `HDC dc` parameter) and `IDC_ARROW` is `LPSTR` because the DLL target does not define `UNICODE`. Fixed in the next commit; baseline `main` before any module code still compiles.
 Tested in-game? (no — waiting on Windows PC / yes, date + result): no — waiting on Windows PC (no Bedrock install on the Linux dev box)
 Done:
 - Base forked from `miked06/baritone-bedrock` @ `f87a619` (v1.11.1) into `Cooljett1234567890/bedrock-anarchy-client`.

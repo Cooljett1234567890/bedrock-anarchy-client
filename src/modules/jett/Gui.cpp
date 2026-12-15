@@ -505,7 +505,7 @@ void drawPicker(HDC dc, RECT panel, const Config& cfg) {
 
 // ---- pages -----------------------------------------------------------------------------
 
-bool categoryCard(int& y, int L, int x1, const char* id, const wchar_t* label, bool enabled, const Rgb& color,
+bool categoryCard(HDC dc, int& y, int L, int x1, const char* id, const wchar_t* label, bool enabled, const Rgb& color,
                   int maxDistance, const char* toggleKey) {
     const bool expanded = g.expandedColor == id;
     const int cardH = expanded ? px(94) : px(52);
@@ -568,15 +568,15 @@ void paintPageBlockEsp(HDC dc, const Config& cfg, RECT content) {
          DT_RIGHT | DT_VCENTER | DT_SINGLELINE);
     y += px(20);
 
-    categoryCard(y, L, x1, "containers", L"Containers", cfg.espContainers, cfg.espContainersColor,
+    categoryCard(dc, y, L, x1, "containers", L"Containers", cfg.espContainers, cfg.espContainersColor,
                  cfg.espContainersMaxDistance, "espContainers");
-    categoryCard(y, L, x1, "shulkers", L"Shulkers", cfg.espShulkers, cfg.espShulkersColor, cfg.espShulkersMaxDistance,
-                 "espShulkers");
-    categoryCard(y, L, x1, "budding", L"Budding Amethyst", cfg.espBudding, cfg.espBuddingColor,
+    categoryCard(dc, y, L, x1, "shulkers", L"Shulkers", cfg.espShulkers, cfg.espShulkersColor,
+                 cfg.espShulkersMaxDistance, "espShulkers");
+    categoryCard(dc, y, L, x1, "budding", L"Budding Amethyst", cfg.espBudding, cfg.espBuddingColor,
                  cfg.espBuddingMaxDistance, "espBudding");
-    categoryCard(y, L, x1, "custom", L"Custom blocks", cfg.espCustom, cfg.espCustomColor, cfg.espCustomMaxDistance,
+    categoryCard(dc, y, L, x1, "custom", L"Custom blocks", cfg.espCustom, cfg.espCustomColor, cfg.espCustomMaxDistance,
                  "espCustom");
-    categoryCard(y, L, x1, "water", L"Water sources", cfg.espWater, cfg.espWaterColor, cfg.espWaterMaxDistance,
+    categoryCard(dc, y, L, x1, "water", L"Water sources", cfg.espWater, cfg.espWaterColor, cfg.espWaterMaxDistance,
                  "espWater");
 
     // water filter card
@@ -828,16 +828,20 @@ void paint(HWND hwnd) {
     }
     if (!g.memDC) g.memDC = CreateCompatibleDC(hdc);
     if (!g.memBmp || g.bmpW != W || g.bmpH != H) {
-        if (g.memBmp) DeleteObject(g.memBmp);
-        g.memBmp = CreateCompatibleBitmap(hdc, W, H);
-        g.bmpW = W;
-        g.bmpH = H;
-        SelectObject(g.memDC, g.memBmp);
+        HBITMAP next = CreateCompatibleBitmap(hdc, W, H);
+        if (next) {
+            if (g.memDC) SelectObject(g.memDC, next);
+            if (g.memBmp) DeleteObject(g.memBmp);  // now deselected from memDC
+            g.memBmp = next;
+            g.bmpW = W;
+            g.bmpH = H;
+        }
     }
     HDC dc = g.memDC;
+    const uint64_t seenVersion = configVersion();
     const auto cfgPtr = currentConfig();
     const Config& cfg = *cfgPtr;
-    g.seenVersion = configVersion();
+    g.seenVersion = seenVersion;
     g.seenStatus = statusText();
     g.widgets.clear();
 
@@ -1223,10 +1227,11 @@ LRESULT CALLBACK wndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
             if (g.fontBold) DeleteObject(g.fontBold);
             if (g.fontSmall) DeleteObject(g.fontSmall);
             g.fontTitle = g.fontH2 = g.fontBody = g.fontBold = g.fontSmall = nullptr;
-            if (g.memBmp) DeleteObject(g.memBmp);
+            // Delete the DC first so the bitmap is no longer selected and can be freed.
             if (g.memDC) DeleteDC(g.memDC);
-            g.memBmp = nullptr;
+            if (g.memBmp) DeleteObject(g.memBmp);
             g.memDC = nullptr;
+            g.memBmp = nullptr;
             g.bmpW = g.bmpH = 0;
             g.hwnd = nullptr;
             PostQuitMessage(0);
