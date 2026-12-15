@@ -14,11 +14,10 @@ Done:
 - Phase 4 — Auto Mine verified as existing upstream feature (not rewritten): `#mine [amount] <block> [block...]` (e.g. `#mine 64 diamond`, `#mine 32 wood`, `#mine iron coal`, `#mine ancient_debris`; ore families include deepslate variants, item names map to ores, `wood`/`log`/`leaves`/`planks` expand), `#goto <x y z | x z | y | block>` (block form looks in loaded chunks + long-distance cache), `#blacklist` (during `#goto <block>`/`#mine`, ignore closest target), `#stop` (stop all bot activity), `#find <block> [block...]`, `#path`, `#goal`, `#thisway <distance>`. Status shown live in the GUI sidebar. In-game execution still to be exercised on the Windows PC (checklist below).
 
 In progress:
-- Waiting for the CI compile/test run of the module code on the GitHub Actions Windows runner.
+- None on the dev box; module code compiles and all offline tests pass in CI.
 
 Next up:
-- Fix any CI compile errors (one commit each, update this file each time).
-- Windows PC: complete the Phase 5 checklist (in-game verification of Block ESP, Xray highlight, GUI, persistence, Auto Mine).
+- Windows PC: complete the Phase 5 checklist (in-game verification of Block ESP, Xray highlight, GUI, persistence, Auto Mine). Fix anything found there one commit at a time and update this file in the same commit.
 
 Upstream files touched (keep this list short):
 - `CMakeLists.txt` — add `src/modules/jett/*.cpp src/modules/jett/*.h` to `DLL_SOURCES`.
