@@ -54,11 +54,17 @@ public:
     int numSections() const { return numSections_; }
     // nullptr when the section is all air
     const Section* section(int index) const { return sections_[index].load(std::memory_order_acquire); }
+    // Jett: bumped when a published chunk is changed in place (WorldSnapshot::setBlock), so
+    // caches (Block ESP / Xray) can rescan only changed chunks. Chunk pointers are replaced
+    // on a full re-scan, so the initial fill does not need to bump it.
+    uint32_t revision() const { return revision_.load(std::memory_order_relaxed); }
+    void bumpRevision() { revision_.fetch_add(1, std::memory_order_relaxed); }
 
 private:
     int cx_, cz_, minY_, numSections_;
     std::unique_ptr<std::atomic<Section*>[]> sections_;
     std::vector<std::pair<uint32_t, uint8_t>> facings_;  // (local index, facing), a few per chunk
+    std::atomic<uint32_t> revision_{0};
 };
 
 // All chunks the bot currently knows about in the player's dimension.

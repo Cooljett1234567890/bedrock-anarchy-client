@@ -280,7 +280,43 @@ struct Color {
     X(bool, elytraAllowAboveRoof, false, "Elytra: allow flying above the nether roof") \
     X(bool, elytraUseCache, true, "Elytra: use the chunk cache for the flight path") \
     X(bool, elytraAllowAboveBuildLimit, true, "Elytra: fly above the build limit on long trips") \
-    X(int, elytraLongDistanceThreshold, 500, "Elytra: trips longer than this may fly above the build limit")
+    X(int, elytraLongDistanceThreshold, 500, "Elytra: trips longer than this may fly above the build limit") \
+    /* ---- jett modules (src/modules/jett): Block ESP, Xray, pearl ESP, click GUI ---- */ \
+    X(bool, jettBlockEsp, false, "Jett: Block ESP master toggle") \
+    X(int, jettBlockEspKey, 117, "Jett: Block ESP keybind (Windows virtual-key code; 117 = F6)") \
+    X(int, jettBlockEspMaxDistance, 96, "Jett: Block ESP maximum scan/render distance in blocks") \
+    X(bool, jettEspContainers, true, "Jett: Block ESP containers category (chests, trapped/ender chests, barrels)") \
+    X(Color, jettEspContainersColor, (Color{255, 170, 0}), "Jett: Block ESP containers outline color (r,g,b)") \
+    X(int, jettEspContainersMaxDistance, 96, "Jett: Block ESP containers max distance") \
+    X(BlockList, jettEspContainersBlocks, (BlockList{"minecraft:chest", "minecraft:trapped_chest", "minecraft:ender_chest", "minecraft:barrel"}), "Jett: Block ESP container blocks") \
+    X(bool, jettEspShulkers, true, "Jett: Block ESP shulker box category") \
+    X(Color, jettEspShulkersColor, (Color{170, 90, 255}), "Jett: Block ESP shulker box outline color (r,g,b)") \
+    X(int, jettEspShulkersMaxDistance, 96, "Jett: Block ESP shulker boxes max distance") \
+    X(BlockList, jettEspShulkerBlocks, (BlockList{"minecraft:undyed_shulker_box", "minecraft:white_shulker_box", "minecraft:orange_shulker_box", "minecraft:magenta_shulker_box", "minecraft:light_blue_shulker_box", "minecraft:yellow_shulker_box", "minecraft:lime_shulker_box", "minecraft:pink_shulker_box", "minecraft:gray_shulker_box", "minecraft:light_gray_shulker_box", "minecraft:cyan_shulker_box", "minecraft:purple_shulker_box", "minecraft:blue_shulker_box", "minecraft:brown_shulker_box", "minecraft:green_shulker_box", "minecraft:red_shulker_box", "minecraft:black_shulker_box"}), "Jett: Block ESP shulker box blocks") \
+    X(bool, jettEspBudding, true, "Jett: Block ESP budding amethyst category (budding block only, not amethyst clusters)") \
+    X(Color, jettEspBuddingColor, (Color{255, 60, 220}), "Jett: Block ESP budding amethyst outline color (r,g,b)") \
+    X(int, jettEspBuddingMaxDistance, 96, "Jett: Block ESP budding amethyst max distance") \
+    X(BlockList, jettEspBuddingBlocks, (BlockList{"minecraft:budding_amethyst"}), "Jett: Block ESP budding category blocks") \
+    X(bool, jettEspCustom, false, "Jett: Block ESP custom block category") \
+    X(Color, jettEspCustomColor, (Color{80, 255, 120}), "Jett: Block ESP custom category outline color (r,g,b)") \
+    X(int, jettEspCustomMaxDistance, 64, "Jett: Block ESP custom category max distance") \
+    X(BlockList, jettEspCustomBlocks, BlockList(), "Jett: Block ESP custom category blocks") \
+    X(bool, jettEspWater, true, "Jett: Block ESP water source category") \
+    X(Color, jettEspWaterColor, (Color{60, 150, 255}), "Jett: Block ESP water source outline color (r,g,b)") \
+    X(int, jettEspWaterMaxDistance, 48, "Jett: Block ESP water source max distance") \
+    X(bool, jettEspWaterUndergroundOnly, true, "Jett: Block ESP count only water sources inside the Y range below") \
+    X(int, jettEspWaterMinY, -64, "Jett: Block ESP water source minimum Y") \
+    X(int, jettEspWaterMaxY, 32, "Jett: Block ESP water source maximum Y (underground cap)") \
+    X(int, jettEspWaterMaxBody, 24, "Jett: Block ESP exclude water bodies larger than this many blocks") \
+    X(bool, jettXray, false, "Jett: Xray master toggle (through-wall highlight of the Xray block list)") \
+    X(int, jettXrayKey, 118, "Jett: Xray keybind (Windows virtual-key code; 118 = F7)") \
+    X(int, jettXrayMaxDistance, 96, "Jett: Xray max distance in blocks") \
+    X(BlockList, jettXrayBlocks, (BlockList{"minecraft:diamond_ore", "minecraft:deepslate_diamond_ore", "minecraft:ancient_debris", "minecraft:emerald_ore", "minecraft:deepslate_emerald_ore", "minecraft:gold_ore", "minecraft:deepslate_gold_ore", "minecraft:iron_ore", "minecraft:deepslate_iron_ore", "minecraft:coal_ore", "minecraft:deepslate_coal_ore", "minecraft:lapis_ore", "minecraft:deepslate_lapis_ore", "minecraft:redstone_ore", "minecraft:deepslate_redstone_ore", "minecraft:chest"}), "Jett: Xray block list") \
+    X(bool, jettPearlEsp, false, "Jett: Ender pearl ESP toggle") \
+    X(int, jettPearlEspKey, 119, "Jett: Ender pearl ESP keybind (Windows virtual-key code; 119 = F8)") \
+    X(Color, jettPearlColor, (Color{0, 230, 200}), "Jett: Ender pearl ESP color (r,g,b)") \
+    X(int, jettPearlMaxDistance, 64, "Jett: Ender pearl ESP max distance") \
+    X(int, jettGuiKey, 161, "Jett: click GUI keybind (Windows virtual-key code; 161 = Right Shift)")
 
 struct Settings {
 #define BARITONE_SETTING_FIELD(type, name, def, desc) type name = def;

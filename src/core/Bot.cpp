@@ -21,6 +21,7 @@
 #include "core/Paths.h"
 #include "core/Watchdog.h"
 #include "hooks/GameHooks.h"
+#include "modules/jett/Internal.h"
 #include "platform/PathRenderer.h"
 #include "platform/WorldTracker.h"
 #include "sdk/Game.h"
@@ -56,6 +57,7 @@ bool Bot::start() {
     }
     command::registerAll(commands_, *this);
     if (!gamehooks::install()) return false;
+    jett::init();
     devpipe::start();
     watchdog::start();
     chat::info("Loaded. Type #help for a list of commands.");
@@ -78,6 +80,7 @@ void Bot::stop() {
     taskWriter_.wait();
     schematicLoad_.wait();
     updateFocusOverride(false);
+    jett::shutdown();
     platform::PathRenderer::get().shutdown();
     if (baritone_) baritone_->shutdown();
 }

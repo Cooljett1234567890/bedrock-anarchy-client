@@ -16,6 +16,7 @@
 #include "core/Safe.h"
 #include "memory/Hooks.h"
 #include "memory/Signatures.h"
+#include "modules/jett/Internal.h"
 #include "platform/PathRenderer.h"
 #include "sdk/Game.h"
 #include "sdk/Recipes.h"
@@ -35,6 +36,7 @@ void __fastcall subTick(void* level) {
     hooks::Guard guard;
     sdk::g_tickLevel = static_cast<sdk::Level*>(level);
     safe::run("tick", [level] { Bot::get().onTick(level); });
+    safe::run("jett-tick", [] { jett::onTick(); });
     g_subTick(level);
 }
 
@@ -49,6 +51,7 @@ void __fastcall update(void* game) {
     g_updateThread = GetCurrentThreadId();
     g_update(game);
     safe::run("frame", [] { Bot::get().onFrame(); });
+    safe::run("jett-frame", [] { jett::onFrame(); });
 }
 
 // ---- LevelRenderer::renderLevel: draw paths and goals over the world ----
@@ -59,6 +62,7 @@ void __fastcall renderLevel(sdk::LevelRenderer* renderer, sdk::ScreenContext* sc
     hooks::Guard guard;
     g_renderLevel(renderer, screen, unk);
     safe::run("render", [&] { platform::PathRenderer::get().render(renderer, screen); });
+    safe::run("jett-render", [&] { jett::render(renderer, screen); });
 }
 
 // ---- UpdatePlayerFromCameraSystemUtil::_updatePlayer: camera -> player rotation ----

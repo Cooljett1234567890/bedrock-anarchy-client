@@ -115,7 +115,10 @@ std::vector<std::pair<int, int>> WorldSnapshot::loadedChunks() const {
 }
 
 void WorldSnapshot::setBlock(int x, int y, int z, StateId id) {
-    if (auto c = mutableChunk(x >> 4, z >> 4)) c->set(x & 15, y, z & 15, id);
+    if (auto c = mutableChunk(x >> 4, z >> 4)) {
+        c->set(x & 15, y, z & 15, id);
+        c->bumpRevision();
+    }
 }
 
 }  // namespace baritone

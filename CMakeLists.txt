@@ -34,6 +34,7 @@ file(GLOB_RECURSE DLL_SOURCES CONFIGURE_DEPENDS
     src/hooks/*.cpp src/hooks/*.h
     src/command/*.cpp src/command/*.h
     src/platform/*.cpp src/platform/*.h
+    src/modules/jett/*.cpp src/modules/jett/*.h
 )
 add_library(BaritoneBedrock SHARED ${DLL_SOURCES})
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/apps/schematic-viewer.html")
