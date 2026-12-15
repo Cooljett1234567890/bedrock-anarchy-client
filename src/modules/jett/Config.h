@@ -1,6 +1,7 @@
 #pragma once
 // Jett modules configuration. The live values live in baritone::Settings (settings.txt);
 // this struct is the thread-safe copy exchanged between the game thread and the GUI.
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -12,6 +13,12 @@ struct Rgb {
 };
 
 struct Config {
+    // Seed Mode (global toggle): OFF = original live chunk-snapshot scan for base hunting and
+    // mining alike; ON = mining ore view keyed to `seed` (both Block ESP and Xray show the
+    // Xray/ore block list instead of the Block ESP categories).
+    bool seedMode = false;
+    int64_t seed = -2537589530939630286;
+
     // Block ESP
     bool blockEsp = false;
     int blockEspKey = 0x75;  // VK_F6

@@ -17,6 +17,7 @@
 #include <cstdlib>
 #include <cwchar>
 #include <mutex>
+#include <stdexcept>
 #include <string>
 #include <thread>
 #include <utility>
@@ -36,7 +37,7 @@ constexpr int kTargetCount = 5;
 const wchar_t* const kTargetLabels[kTargetCount] = {L"Containers", L"Shulkers", L"Budding", L"Custom", L"Xray"};
 const char* const kTargetIds[kTargetCount] = {"containers", "shulkers", "budding", "custom", "xray"};
 
-enum class Kind { Toggle, Slider, ColorSwatch, Rebind, PickerTarget, PageRow, Block, Search };
+enum class Kind { Toggle, Slider, ColorSwatch, Rebind, PickerTarget, PageRow, Block, Search, SeedField, SeedApply };
 
 struct Widget {
     Kind kind;
@@ -61,6 +62,9 @@ struct WindowState {
     Target picker = Target::Containers;
     std::string search;
     bool searchFocused = false;
+    std::string seedText;
+    bool seedFocused = false;
+    bool seedFresh = false;  // first keystroke replaces the whole field
     int scroll = 0;
     RECT pickerListRect{};
     std::string capturedFor;
@@ -178,6 +182,7 @@ Rgb* colorField(Config& c, const std::string& id) {
 }
 
 bool* toggleField(Config& c, const std::string& key) {
+    if (key == "seedMode") return &c.seedMode;
     if (key == "blockEsp") return &c.blockEsp;
     if (key == "xray") return &c.xray;
     if (key == "pearlEsp") return &c.pearlEsp;
@@ -617,6 +622,26 @@ void paintPageBlockEsp(HDC dc, const Config& cfg, RECT content) {
          {fc.left + px(14), fc.bottom - px(22), fc.right - px(14), fc.bottom - px(4)}, C_muted, g.fontSmall,
          DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
 
+    // Seed Mode note card (the toggle itself lives in the sidebar and on the Xray page).
+    RECT note{L, fc.bottom + px(12), x1, fc.bottom + px(12) + px(88)};
+    fillRound(dc, note, px(8), C_card);
+    text(dc, L"SEED MODE (sidebar toggle)", {note.left + px(14), note.top + px(8), note.right - px(14), note.top + px(28)},
+         cfg.seedMode ? C_accent : C_muted, g.fontSmall);
+    const wchar_t* seedLinesOn[3] = {
+        L"ON: mining ore view. The Block ESP categories above are ignored; Block ESP and",
+        L"Xray show the Xray ore list from the live chunk snapshot (loaded chunks only).",
+        L"Seed set: -2537589530939630286 (edit it on the Xray page)."};
+    const wchar_t* seedLinesOff[3] = {
+        L"OFF (base hunting): Block ESP categories above and Xray use the original live",
+        L"chunk snapshot scan. Switch Seed Mode on in the sidebar for the mining ore view",
+        L"with seed -2537589530939630286."};
+    const wchar_t* const* seedLines = cfg.seedMode ? seedLinesOn : seedLinesOff;
+    int ny = note.top + px(30);
+    for (int i = 0; i < 3; ++i) {
+        text(dc, seedLines[i], {note.left + px(14), ny, note.right - px(14), ny + px(17)}, C_text, g.fontSmall);
+        ny += px(18);
+    }
+
     RECT picker{split + px(16), content.top + px(82), R, content.bottom - px(16)};
     drawPicker(dc, picker, cfg);
 }
@@ -639,7 +664,7 @@ void paintXray(HDC dc, const Config& cfg, RECT content) {
                g.activeSlider == "xray.max");
     y += px(42);
 
-    RECT info{L, y, x1, y + px(212)};
+    RECT info{L, y, x1, y + px(242)};
     fillRound(dc, info, px(8), C_card);
     text(dc, L"HOW XRAY WORKS HERE", {info.left + px(16), info.top + px(12), info.right - px(16), info.top + px(32)},
          C_muted, g.fontSmall);
@@ -651,16 +676,17 @@ void paintXray(HDC dc, const Config& cfg, RECT content) {
         L"the terrain is drawn. Hiding stone needs a chunk rebuild / visibility filter hook",
         L"that this base does not expose, and signatures must never be guessed.",
         L"",
+        L"Seed Mode OFF (default): base hunting — Block ESP categories + Xray live scan.",
+        L"Seed Mode ON: mining ore view — Block ESP + Xray show this list only (live scan).",
         L"Use the picker on the right to choose the Xray blocks. Changes apply instantly."};
     int ly = info.top + px(38);
     for (const wchar_t* line : lines) {
         text(dc, line, {info.left + px(16), ly, info.right - px(16), ly + px(18)}, C_text, g.fontSmall);
         ly += px(19);
     }
-    y = info.bottom + px(14);
+    y = info.bottom + px(12);
 
-    const auto* dummy = &cfg;  // count only
-    const int count = static_cast<int>(dummy->xrayBlocks.size());
+    const int count = static_cast<int>(cfg.xrayBlocks.size());
     RECT sum{L, y, x1, y + px(64)};
     fillRound(dc, sum, px(8), C_card);
     text(dc, std::to_wstring(count) + L" blocks selected", {sum.left + px(16), sum.top + px(8), sum.right - px(16), sum.top + px(30)},
@@ -669,6 +695,46 @@ void paintXray(HDC dc, const Config& cfg, RECT content) {
          {sum.left + px(16), sum.top + px(30), sum.right - px(16), sum.top + px(46)}, C_muted, g.fontSmall);
     text(dc, L"lapis, redstone (stone + deepslate variants) and chests.", {sum.left + px(16), sum.top + px(44), sum.right - px(16), sum.top + px(60)},
          C_muted, g.fontSmall);
+    y = sum.bottom + px(12);
+
+    // Seed Mode card: global toggle + editable world seed (default: the Realm seed).
+    RECT seed{L, y, x1, y + px(172)};
+    fillRound(dc, seed, px(8), C_card);
+    text(dc, L"SEED MODE (MINING)", {seed.left + px(16), seed.top + px(8), seed.right - px(220), seed.top + px(26)},
+         cfg.seedMode ? C_accent : C_muted, g.fontSmall);
+    text(dc, cfg.seedMode ? L"ON: mining ore list (Xray blocks, live chunk scan)"
+                          : L"OFF: original live chunk scan (base hunting + mining)",
+         {seed.left + px(16), seed.top + px(26), seed.right - px(52), seed.top + px(44)}, C_text, g.fontSmall,
+         DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
+    RECT ssw{seed.right - px(48), seed.top + px(12), seed.right - px(16), seed.top + px(32)};
+    drawToggle(dc, ssw, cfg.seedMode);
+    addWidget(Kind::Toggle, ssw, "seedMode");
+
+    text(dc, L"World seed", {seed.left + px(16), seed.top + px(50), seed.left + px(92), seed.top + px(78)}, C_muted,
+         g.fontSmall);
+    RECT sf{seed.left + px(96), seed.top + px(50), seed.right - px(96), seed.top + px(78)};
+    fillRound(dc, sf, px(6), C_input);
+    strokeRound(dc, sf, px(6), g.seedFocused ? C_accent : C_border, 1);
+    const std::wstring seedShown = widen(g.seedText) + (g.seedFocused ? L"|" : L"");
+    text(dc, seedShown, {sf.left + px(8), sf.top, sf.right - px(8), sf.bottom}, C_text, g.fontBody,
+         DT_LEFT | DT_VCENTER | DT_SINGLELINE);
+    addWidget(Kind::SeedField, sf, "seed");
+    RECT sa{seed.right - px(88), seed.top + px(50), seed.right - px(16), seed.top + px(78)};
+    fillRound(dc, sa, px(6), C_cardHi);
+    strokeRound(dc, sa, px(6), C_border, 1);
+    text(dc, L"Apply", sa, C_text, g.fontBold, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+    addWidget(Kind::SeedApply, sa, "seed.apply");
+
+    const wchar_t* seedInfo[4] = {
+        L"ON switches both Block ESP and Xray to the mining ore list (the Xray blocks).",
+        L"OFF keeps the original live chunk-snapshot scan for base hunting and chests.",
+        L"Seed prediction status: no verified public Bedrock 26.70 ore-generation",
+        L"algorithm exists, so seed mode boxes ores from the live loaded chunks."};
+    int sy = seed.top + px(86);
+    for (const wchar_t* line : seedInfo) {
+        text(dc, line, {seed.left + px(16), sy, seed.right - px(16), sy + px(17)}, C_muted, g.fontSmall);
+        sy += px(18);
+    }
 
     RECT picker{split + px(16), content.top + px(82), R, content.bottom - px(16)};
     drawPicker(dc, picker, cfg);
@@ -774,10 +840,12 @@ void paintSidebar(HDC dc, const Config& cfg, RECT content, RECT full) {
         const char* toggleKey;
         bool dot;
     };
-    const RowInfo rows[6] = {
+    const RowInfo rows[7] = {
         {0, L"Block ESP", widen(keyName(cfg.blockEspKey)), true, cfg.blockEsp, "blockEsp", false},
         {1, L"Xray", widen(keyName(cfg.xrayKey)), true, cfg.xray, "xray", false},
         {2, L"Pearl ESP", widen(keyName(cfg.pearlEspKey)), true, cfg.pearlEsp, "pearlEsp", false},
+        {-1, L"Seed Mode", cfg.seedMode ? L"Mining ore list (live scan)" : L"Live chunk scan (base hunting)", true,
+         cfg.seedMode, "seedMode", false},
         {-1, L"Auto Mine", widen(status), false, false, "", true},
         {-2, L"", L"", false, false, "", false},
         {3, L"Keybinds", L"GUI: " + widen(keyName(cfg.guiKey)), false, false, "", false}};
@@ -865,9 +933,15 @@ void paint(HWND hwnd) {
         L"Box ender pearls through walls using the base's entity cache.",
         L"Rebind every module toggle and the click GUI. Keybinds are saved with the rest of the settings."};
     const int pageIdx = std::clamp(g.page, 0, 3);
+    std::wstring subtitle = subtitles[pageIdx];
+    if (cfg.seedMode && pageIdx == 0)
+        subtitle = L"Seed Mode is ON: showing the mining ore list (Xray blocks) instead of the Block ESP categories below.";
+    if (cfg.seedMode && pageIdx == 1)
+        subtitle = L"Seed Mode is ON: mining ore list from the live chunk scan (no verified seed ore predictor on Bedrock 26.70).";
+    if (!g.seedFocused) g.seedText = std::to_string(cfg.seed);
     text(dc, titles[pageIdx], {content.left + px(24), content.top + px(14), content.right - px(24), content.top + px(42)},
          C_text, g.fontTitle);
-    text(dc, subtitles[pageIdx], {content.left + px(24), content.top + px(43), content.right - px(24), content.top + px(63)},
+    text(dc, subtitle, {content.left + px(24), content.top + px(43), content.right - px(24), content.top + px(63)},
          C_muted, g.fontSmall);
     switch (pageIdx) {
         case 0: paintPageBlockEsp(dc, cfg, content); break;
@@ -943,11 +1017,28 @@ void clickBlock(const std::string& key, const std::string& textValue) {
     if (!(cfg == *before)) pushConfig(std::move(cfg));
 }
 
+void commitSeed() {
+    const auto before = currentConfig();
+    Config cfg = *before;
+    try {
+        size_t used = 0;
+        const long long value = std::stoll(g.seedText, &used);
+        if (used != g.seedText.size()) throw std::invalid_argument("trailing characters");
+        cfg.seed = static_cast<int64_t>(value);
+    } catch (...) {
+        g.seedText = std::to_string(before->seed);  // invalid input: restore the current seed
+        return;
+    }
+    if (!(cfg == *before)) pushConfig(std::move(cfg));
+    g.seedText = std::to_string(cfg.seed);
+}
+
 bool handleClick(int x, int y) {
     const POINT pt{x, y};
     for (auto it = g.widgets.rbegin(); it != g.widgets.rend(); ++it) {
         if (!PtInRect(&it->rect, pt)) continue;
         const Widget& w = *it;
+        if (w.kind != Kind::SeedField) g.seedFocused = false;
         switch (w.kind) {
             case Kind::Toggle:
                 g.searchFocused = false;
@@ -997,10 +1088,22 @@ bool handleClick(int x, int y) {
             case Kind::Search:
                 g.searchFocused = true;
                 break;
+            case Kind::SeedField:
+                g.searchFocused = false;
+                g.seedFocused = true;
+                g.seedFresh = true;  // first typed character replaces the whole value
+                g.activeSlider.clear();
+                break;
+            case Kind::SeedApply:
+                g.searchFocused = false;
+                g.seedFresh = false;
+                commitSeed();
+                break;
         }
         return true;
     }
     g.searchFocused = false;
+    g.seedFocused = false;
     return false;
 }
 
@@ -1015,6 +1118,8 @@ void closeFromGui(HWND hwnd, bool focusGame) {
     }
     ShowWindow(hwnd, SW_HIDE);
     g.searchFocused = false;
+    g.seedFocused = false;
+    g.seedFresh = false;
     g.capturedFor.clear();
     if (focusGame && g.gameHwnd && IsWindow(g.gameHwnd) && g.gameHwnd != hwnd) SetForegroundWindow(g.gameHwnd);
 }
@@ -1156,6 +1261,24 @@ LRESULT CALLBACK wndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
                 closeFromGui(hwnd, true);
                 return 0;
             }
+            if (g.seedFocused) {
+                if (vk == VK_ESCAPE) {
+                    g.seedText = std::to_string(currentConfig()->seed);
+                    g.seedFocused = false;
+                    g.seedFresh = false;
+                    repaintNow(hwnd);
+                } else if (vk == VK_BACK) {
+                    if (!g.seedText.empty()) g.seedText.pop_back();
+                    g.seedFresh = false;
+                    repaintNow(hwnd);
+                } else if (vk == VK_RETURN) {
+                    g.seedFocused = false;
+                    g.seedFresh = false;
+                    commitSeed();
+                    repaintNow(hwnd);
+                }
+                return 0;  // while typing a seed, other keys (including the GUI hotkey) are ignored
+            }
             if (vk == currentConfig()->guiKey) {
                 // Close from the GUI thread too, so the hotkey works even if the game pauses updates.
                 suppressKeys(500);
@@ -1191,6 +1314,21 @@ LRESULT CALLBACK wndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         }
         case WM_CHAR:
             if (!g.capturedFor.empty()) return 0;
+            if (g.seedFocused) {
+                const wchar_t ch = static_cast<wchar_t>(wp);
+                const bool digit = ch >= L'0' && ch <= L'9';
+                const bool minus = ch == L'-';
+                if (digit || minus) {
+                    if (g.seedFresh) {
+                        g.seedText.clear();
+                        g.seedFresh = false;
+                    }
+                    if (g.seedText.size() < 21 && (!minus || g.seedText.empty()))
+                        g.seedText.push_back(static_cast<char>(ch));
+                    repaintNow(hwnd);
+                }
+                return 0;
+            }
             if (g.searchFocused) {
                 // Backspace/Enter are handled in WM_KEYDOWN; only printable characters here.
                 const wchar_t ch = static_cast<wchar_t>(wp);

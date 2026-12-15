@@ -282,6 +282,8 @@ struct Color {
     X(bool, elytraAllowAboveBuildLimit, true, "Elytra: fly above the build limit on long trips") \
     X(int, elytraLongDistanceThreshold, 500, "Elytra: trips longer than this may fly above the build limit") \
     /* ---- jett modules (src/modules/jett): Block ESP, Xray, pearl ESP, click GUI ---- */ \
+    X(bool, jettSeedMode, false, "Jett: Seed Mode toggle (ON = mining ore view keyed to jettSeed; OFF = original live chunk scan for base hunting)") \
+    X(int64_t, jettSeed, -2537589530939630286, "Jett: Bedrock world seed used by Seed Mode") \
     X(bool, jettBlockEsp, false, "Jett: Block ESP master toggle") \
     X(int, jettBlockEspKey, 117, "Jett: Block ESP keybind (Windows virtual-key code; 117 = F6)") \
     X(int, jettBlockEspMaxDistance, 96, "Jett: Block ESP maximum scan/render distance in blocks") \

@@ -362,9 +362,24 @@ void tickEsp() {
         }
 
         // Build this tick's render list from the per-chunk cache, applying current settings.
+        /*
+         * Seed Mode ON (mining): both Block ESP and Xray render the Xray/ore block list only,
+         * within the active module distance(s); the Block ESP categories are hidden.
+         * Seed Mode OFF (base hunting, default): original behaviour, Block ESP categories plus Xray.
+         * The seed itself is stored/displayed (jettSeed) but Bedrock 26.70 has no verified public
+         * ore-generation algorithm, so the mining view still reads the authoritative live chunk
+         * snapshot (loaded chunks always contain the real blocks). See STATE.md.
+         */
         const auto& registry = BlockRegistry::get();
+        const bool seedMode = cfg->seedMode;
         const double espGlobal = cfg->blockEsp ? static_cast<double>(cfg->blockEspMaxDistance) : 0.0;
         const double xrayRange = cfg->xray ? static_cast<double>(cfg->xrayMaxDistance) * cfg->xrayMaxDistance : -1.0;
+        double miningRange = 0.0;
+        if (seedMode) {
+            if (cfg->xray) miningRange = std::max(miningRange, static_cast<double>(cfg->xrayMaxDistance));
+            if (cfg->blockEsp) miningRange = std::max(miningRange, static_cast<double>(cfg->blockEspMaxDistance));
+        }
+        const double miningRange2 = miningRange * miningRange;
         for (const auto& [ck, entry] : gCache) {
             if (boxes->size() >= kMaxBoxes) break;
             (void)ck;
@@ -380,32 +395,37 @@ void tickEsp() {
                     return r > 0 && dist2 <= r * r;
                 };
                 bool drawn = false;
-                if (!drawn && (h.mask & kContainers) && cfg->espContainers && within(cfg->espContainersMaxDistance)) {
-                    addBox(*boxes, h.x, h.y, h.z, cfg->espContainersColor, 0.9f, 0.002, width);
-                    drawn = true;
-                }
-                if (!drawn && (h.mask & kShulkers) && cfg->espShulkers && within(cfg->espShulkersMaxDistance)) {
-                    addBox(*boxes, h.x, h.y, h.z, cfg->espShulkersColor, 0.9f, 0.002, width);
-                    drawn = true;
-                }
-                if (!drawn && (h.mask & kBudding) && cfg->espBudding && within(cfg->espBuddingMaxDistance)) {
-                    addBox(*boxes, h.x, h.y, h.z, cfg->espBuddingColor, 0.9f, 0.002, width);
-                    drawn = true;
-                }
-                if (!drawn && (h.mask & kCustom) && cfg->espCustom && within(cfg->espCustomMaxDistance)) {
-                    addBox(*boxes, h.x, h.y, h.z, cfg->espCustomColor, 0.9f, 0.002, width);
-                    drawn = true;
-                }
-                if ((h.mask & kWater) && cfg->espWater && within(cfg->espWaterMaxDistance)) {
-                    bool inRange = true;
-                    if (cfg->espWaterUndergroundOnly)
-                        inRange = h.y >= bounds.lo && h.y <= bounds.hi;
-                    if (inRange && h.waterSize <= cfg->espWaterMaxBody) {
-                        addBox(*boxes, h.x, h.y, h.z, cfg->espWaterColor, 0.85f, 0.002, width);
+                if (!seedMode) {
+                    if (!drawn && (h.mask & kContainers) && cfg->espContainers && within(cfg->espContainersMaxDistance)) {
+                        addBox(*boxes, h.x, h.y, h.z, cfg->espContainersColor, 0.9f, 0.002, width);
                         drawn = true;
                     }
+                    if (!drawn && (h.mask & kShulkers) && cfg->espShulkers && within(cfg->espShulkersMaxDistance)) {
+                        addBox(*boxes, h.x, h.y, h.z, cfg->espShulkersColor, 0.9f, 0.002, width);
+                        drawn = true;
+                    }
+                    if (!drawn && (h.mask & kBudding) && cfg->espBudding && within(cfg->espBuddingMaxDistance)) {
+                        addBox(*boxes, h.x, h.y, h.z, cfg->espBuddingColor, 0.9f, 0.002, width);
+                        drawn = true;
+                    }
+                    if (!drawn && (h.mask & kCustom) && cfg->espCustom && within(cfg->espCustomMaxDistance)) {
+                        addBox(*boxes, h.x, h.y, h.z, cfg->espCustomColor, 0.9f, 0.002, width);
+                        drawn = true;
+                    }
+                    if ((h.mask & kWater) && cfg->espWater && within(cfg->espWaterMaxDistance)) {
+                        bool inRange = true;
+                        if (cfg->espWaterUndergroundOnly)
+                            inRange = h.y >= bounds.lo && h.y <= bounds.hi;
+                        if (inRange && h.waterSize <= cfg->espWaterMaxBody) {
+                            addBox(*boxes, h.x, h.y, h.z, cfg->espWaterColor, 0.85f, 0.002, width);
+                            drawn = true;
+                        }
+                    }
                 }
-                if (!drawn && (h.mask & kXray) && xrayRange >= 0 && dist2 <= xrayRange) {
+                if (!(h.mask & kXray)) continue;
+                const bool showOre = seedMode ? (miningRange > 0 && dist2 <= miningRange2)
+                                              : (!drawn && xrayRange >= 0 && dist2 <= xrayRange);
+                if (showOre) {
                     const Rgb rgb = xrayColorForName(registry.props(h.id).name);
                     addBox(*boxes, h.x, h.y, h.z, rgb, 0.95f, 0.003, width * 1.35f);
                 }

@@ -38,6 +38,8 @@ std::string stripNamespace(const std::string& name) {
 Config readSettings() {
     const auto& s = baritone::Settings::get();
     Config c;
+    c.seedMode = s.jettSeedMode;
+    c.seed = s.jettSeed;
     c.blockEsp = s.jettBlockEsp;
     c.blockEspKey = s.jettBlockEspKey;
     c.blockEspMaxDistance = s.jettBlockEspMaxDistance;
@@ -86,6 +88,8 @@ Config readSettings() {
 
 void applySettings(const Config& c) {
     auto& s = baritone::Settings::get();
+    s.jettSeedMode = c.seedMode;
+    s.jettSeed = c.seed;
     s.jettBlockEsp = c.blockEsp;
     s.jettBlockEspKey = c.blockEspKey;
     s.jettBlockEspMaxDistance = c.blockEspMaxDistance;
@@ -133,6 +137,8 @@ void applySettings(const Config& c) {
 
 std::string classificationKey(const Config& c) {
     std::string out;
+    out += "seedmode=" + std::to_string(c.seedMode) + '\n';
+    out += "seed=" + std::to_string(c.seed) + '\n';
     addList(out, "cont", c.espContainersBlocks);
     addList(out, "shulk", c.espShulkerBlocks);
     addList(out, "bud", c.espBuddingBlocks);

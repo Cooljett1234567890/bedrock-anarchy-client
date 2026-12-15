@@ -18,7 +18,7 @@ Usage in the chat:
 
 Lists are written comma-separated (`#set blocksToAvoid minecraft:magma,minecraft:cactus`), colors as `r,g,b`. Changed settings are saved to `%LOCALAPPDATA%\BaritoneBedrock\settings.txt` and loaded again on the next injection.
 
-286 settings.
+288 settings.
 
 | Setting | Type | Default | Description |
 |---|---|---|---|
@@ -273,6 +273,8 @@ Lists are written comma-separated (`#set blocksToAvoid minecraft:magma,minecraft
 | `elytraUseCache` | boolean | `true` | Elytra: use the chunk cache for the flight path |
 | `elytraAllowAboveBuildLimit` | boolean | `true` | Elytra: fly above the build limit on long trips |
 | `elytraLongDistanceThreshold` | integer | `500` | Elytra: trips longer than this may fly above the build limit |
+| `jettSeedMode` | boolean | `false` | Jett: Seed Mode toggle (ON = mining ore view keyed to jettSeed; OFF = original live chunk scan for base hunting) |
+| `jettSeed` | integer | `-2537589530939630286` | Jett: Bedrock world seed used by Seed Mode |
 | `jettBlockEsp` | boolean | `false` | Jett: Block ESP master toggle |
 | `jettBlockEspKey` | integer | `117` | Jett: Block ESP keybind (Windows virtual-key code; 117 = F6) |
 | `jettBlockEspMaxDistance` | integer | `96` | Jett: Block ESP maximum scan/render distance in blocks |
