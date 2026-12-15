@@ -1,7 +1,7 @@
 # STATE
 
 Version/target: Bedrock 26.70 Windows x64 (package 1.26.7003.0 / 1.26.7001.0)
-Builds in CI? (yes/no, last error): pending for the Seed Mode commit; last passing code run 49667183394 on `2345f19` (Configure, Build `RelWithDebInfo`, Test ctest, Upload DLL; 5m58s). Earlier module run 49666007969 on `225e0b1` also passed (5m41s). Earlier module failures, kept for history: run 49663826602 (`Gui.cpp` `categoryCard` used undeclared `dc`, and `IDC_ARROW` is `LPSTR` without `UNICODE`), run 49664956046 (only the `IDC_ARROW` line); fixed in `a802ed6` / `225e0b1`.
+Builds in CI? (yes/no, last error): yes — run 49674639860 on `c5fdd15` (Seed Mode toggle + seed setting) passed all steps (Configure, Build `RelWithDebInfo`, Test ctest, Upload DLL; 6m57s). Earlier passing code runs: 49667183394 on `2345f19` (5m58s) and 49666007969 on `225e0b1` (5m41s). Earlier module failures, kept for history: run 49663826602 (`Gui.cpp` `categoryCard` used undeclared `dc`, and `IDC_ARROW` is `LPSTR` without `UNICODE`), run 49664956046 (only the `IDC_ARROW` line); fixed in `a802ed6` / `225e0b1`.
 Tested in-game? (no — waiting on Windows PC / yes, date + result): no — waiting on Windows PC (no Bedrock install on the Linux dev box)
 Done:
 - Base forked from `miked06/baritone-bedrock` @ `f87a619` (v1.11.1) into `Cooljett1234567890/bedrock-anarchy-client`.
@@ -19,7 +19,8 @@ In progress:
 - None on the dev box; module code compiles and all offline tests pass in CI.
 
 Next up:
-- Windows PC: complete the Phase 5 checklist (in-game verification of Block ESP, Xray highlight, GUI, persistence, Auto Mine). Fix anything found there one commit at a time and update this file in the same commit.
+- Windows PC: complete the Phase 5 checklist (in-game verification of Block ESP, Xray highlight, GUI, persistence, Auto Mine, Seed Mode toggle + seed field). Fix anything found there one commit at a time and update this file in the same commit.
+- Seed Mode real seed-predicted ore coordinates: blocked until a verified open Bedrock 26.70 ore-generation algorithm/pack is available; do not guess or copy unverified third-party approximations. The seed setting, toggle, GUI, persistence and mining-view target path are in place for such a provider.
 
 Upstream files touched (keep this list short):
 - `CMakeLists.txt` — add `src/modules/jett/*.cpp src/modules/jett/*.h` to `DLL_SOURCES`.
