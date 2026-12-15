@@ -1,7 +1,7 @@
 # STATE
 
 Version/target: Bedrock 26.70 Windows x64 (package 1.26.7003.0 / 1.26.7001.0)
-Builds in CI? (yes/no, last error): no — waiting on first GitHub Actions run for this fork (Phase 1 baseline)
+Builds in CI? (yes/no, last error): yes — baseline fork run 49659608196 on `main`: Configure, Build (`RelWithDebInfo`), Test (ctest) and Upload DLL all green (5m19s, artifact `BaritoneBedrock`).
 Tested in-game? (no — waiting on Windows PC / yes, date + result): no — waiting on Windows PC (Phase 1 is build-only)
 Done:
 - Base forked from `miked06/baritone-bedrock` @ `f87a619` (v1.11.1) into `Cooljett1234567890/bedrock-anarchy-client`.
