@@ -1,7 +1,7 @@
 # STATE
 
 Version/target: Bedrock 26.70 Windows x64 (package 1.26.7003.0 / 1.26.7001.0)
-Builds in CI? (yes/no, last error): yes — module run 49666007969 on `225e0b1` passed (Configure, Build `RelWithDebInfo`, Test ctest, Upload DLL; 5m41s). Earlier module failures, kept for history: run 49663826602 (`Gui.cpp` `categoryCard` used undeclared `dc`, and `IDC_ARROW` is `LPSTR` without `UNICODE`), run 49664956046 (only the `IDC_ARROW` line). Both fixed in `a802ed6` / `225e0b1`. Run pending on the latest polish commit (ESP scan budget 4 chunks / 4 ms, change-only `WorldSnapshot::setBlock` revision bump, GUI cursor-grab state only updated when the client exists).
+Builds in CI? (yes/no, last error): yes — latest code run 49667183394 on `2345f19` passed (Configure, Build `RelWithDebInfo`, Test ctest, Upload DLL; 5m58s). Earlier module run 49666007969 on `225e0b1` also passed (5m41s). Earlier module failures, kept for history: run 49663826602 (`Gui.cpp` `categoryCard` used undeclared `dc`, and `IDC_ARROW` is `LPSTR` without `UNICODE`), run 49664956046 (only the `IDC_ARROW` line); fixed in `a802ed6` / `225e0b1`.
 Tested in-game? (no — waiting on Windows PC / yes, date + result): no — waiting on Windows PC (no Bedrock install on the Linux dev box)
 Done:
 - Base forked from `miked06/baritone-bedrock` @ `f87a619` (v1.11.1) into `Cooljett1234567890/bedrock-anarchy-client`.
