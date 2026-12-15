@@ -116,7 +116,9 @@ std::vector<std::pair<int, int>> WorldSnapshot::loadedChunks() const {
 
 void WorldSnapshot::setBlock(int x, int y, int z, StateId id) {
     if (auto c = mutableChunk(x >> 4, z >> 4)) {
-        c->set(x & 15, y, z & 15, id);
+        const int lx = x & 15, lz = z & 15;
+        if (c->get(lx, y, lz) == id) return;  // refreshAround rewrites the same blocks every tick
+        c->set(lx, y, lz, id);
         c->bumpRevision();
     }
 }

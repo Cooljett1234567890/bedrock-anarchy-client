@@ -238,8 +238,8 @@ void onFrame() {
         } else if (wasOpen) {
             grabbed = savedGrab;
         }
+        wasOpen = open;
     }
-    wasOpen = open;
 
     pollKeys();
 }

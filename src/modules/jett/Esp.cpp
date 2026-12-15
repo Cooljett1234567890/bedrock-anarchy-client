@@ -49,8 +49,8 @@ constexpr uint8_t kXray = 32;
 // every component bigger than 128 is stored as kWaterCap ("large natural body").
 constexpr int kWaterCap = 129;
 constexpr std::size_t kMaxBoxes = 2000;
-constexpr int kMaxChunksPerTick = 2;
-constexpr double kScanBudgetMs = 2.5;
+constexpr int kMaxChunksPerTick = 4;
+constexpr double kScanBudgetMs = 4.0;
 
 struct RenderBox {
     double x0, y0, z0, x1, y1, z1;
