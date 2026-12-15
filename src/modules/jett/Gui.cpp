@@ -1252,7 +1252,8 @@ void guiThreadMain() {
     wc.style = CS_HREDRAW | CS_VREDRAW;
     wc.lpfnWndProc = wndProc;
     wc.hInstance = hinst;
-    wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
+    // UNICODE is not defined on the DLL target, so IDC_ARROW is the ANSI MAKEINTRESOURCE; use LoadCursorA.
+    wc.hCursor = LoadCursorA(nullptr, IDC_ARROW);
     wc.hbrBackground = nullptr;
     wc.lpszClassName = kClass;
     const ATOM atom = RegisterClassExW(&wc);
